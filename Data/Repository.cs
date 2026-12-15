@@ -1,5 +1,8 @@
+#nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using BeltWarehouse.Models;
 
@@ -17,6 +20,17 @@ namespace BeltWarehouse.Data
         public List<T> GetAll()
         {
             return _context.Set<T>().ToList();
+        }
+
+        // Новый метод для загрузки связанных сущностей (требование Include)
+        public List<T> GetAllIncluding(params Expression<Func<T, object>>[] includes)
+        {
+            IQueryable<T> query = _context.Set<T>();
+            foreach (var include in includes)
+            {
+                query = query.Include(include);
+            }
+            return query.ToList();
         }
 
         public T? GetById(int id)

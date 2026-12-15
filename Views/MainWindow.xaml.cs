@@ -2,7 +2,6 @@
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.EntityFrameworkCore;
 using BeltWarehouse.Data;
 using BeltWarehouse.Models;
 
@@ -10,24 +9,24 @@ namespace BeltWarehouse.Views
 {
     public partial class MainWindow : Window
     {
-        private AppDbContext _context;
+        private readonly Repository<Product> _productRepo;
+        private readonly Repository<Operation> _operationRepo;
 
         public MainWindow()
         {
             InitializeComponent();
-            _context = new AppDbContext();
-            LoadProducts();
+            var context = new AppDbContext();
+            _productRepo = new Repository<Product>(context);
+            _operationRepo = new Repository<Operation>(context);
         }
 
-        // загрузка списка товаров с категорией
         private void LoadProducts()
         {
-            var products = _context.Products.Include(p => p.Category).ToList();
+            var products = _productRepo.GetAllIncluding(p => p.Category);
             ProductsGrid.ItemsSource = products;
             UpdateStats(products);
         }
 
-        // подсчёт итоговой строки
         private void UpdateStats(List<Product> products)
         {
             int positions = products.Count;
@@ -37,7 +36,6 @@ namespace BeltWarehouse.Views
             TotalValueText.Text = $"{totalValue:N0} руб.";
         }
 
-        // фильтрация таблицы при вводе текста
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             string searchText = SearchBox.Text.ToLowerInvariant().Trim();
@@ -48,8 +46,7 @@ namespace BeltWarehouse.Views
                 return;
             }
 
-            var filtered = _context.Products
-                .Include(p => p.Category)
+            var filtered = _productRepo.GetAllIncluding(p => p.Category)
                 .Where(p => p.Searchable != null && p.Searchable.Contains(searchText))
                 .ToList();
 
@@ -86,11 +83,12 @@ namespace BeltWarehouse.Views
             }
         }
 
+        // ИСПРАВЛЕНО: убран несуществующий _context, используется _productRepo.Delete
         private void DeleteProductButton_Click(object sender, RoutedEventArgs e)
         {
             if (ProductsGrid.SelectedItem is Product product)
             {
-                var operations = _context.Operations.Where(o => o.ProductId == product.Id).ToList();
+                var operations = _operationRepo.GetAll().Where(o => o.ProductId == product.Id).ToList();
 
                 if (operations.Count > 0)
                 {
@@ -104,8 +102,7 @@ namespace BeltWarehouse.Views
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    _context.Products.Remove(product);
-                    _context.SaveChanges();
+                    _productRepo.Delete(product.Id); // Правильный вызов через репозиторий
                     LoadProducts();
                 }
             }
@@ -115,20 +112,26 @@ namespace BeltWarehouse.Views
             }
         }
 
+        // ИСПРАВЛЕНО: добавлена проверка == true, чтобы не обновлять таблицу при отмене
         private void IncomeButton_Click(object sender, RoutedEventArgs e)
         {
             var window = new OperationWindow("Приход");
             window.Owner = this;
-            window.ShowDialog();
-            LoadProducts();
+            if (window.ShowDialog() == true)
+            {
+                LoadProducts();
+            }
         }
 
+        // ИСПРАВЛЕНО: добавлена проверка == true
         private void ExpenseButton_Click(object sender, RoutedEventArgs e)
         {
             var window = new OperationWindow("Расход");
             window.Owner = this;
-            window.ShowDialog();
-            LoadProducts();
+            if (window.ShowDialog() == true)
+            {
+                LoadProducts();
+            }
         }
 
         private void OperationButton_Click(object sender, RoutedEventArgs e)
@@ -155,7 +158,5 @@ namespace BeltWarehouse.Views
             window.Owner = this;
             window.ShowDialog();
         }
-
-
     }
 }
