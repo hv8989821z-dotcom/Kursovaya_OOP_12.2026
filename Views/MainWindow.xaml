@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="clr-namespace:System.Globalization;assembly=mscorlib"
         Title="Склад ремней"
-        Height="600" Width="1060"
-        MinHeight="480" MinWidth="820"
+        Height="600" Width="1120"
+        MinHeight="480" MinWidth="920"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBackground}"
         FontFamily="Segoe UI">
@@ -23,60 +23,123 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Padding" Value="4,2"/>
         </Style>
+
+        <!-- Кнопок верхней панели -->
+        <Style x:Key="CompactButtonModifier" TargetType="Button">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- 0: заголовок -->
+            <!-- 0: верхняя панель (заголовок + второстепенные кнопки) -->
             <RowDefinition Height="Auto"/>
-            <!-- 1: поиск -->
+            <!-- 1: тулбар (поиск + основные действия) -->
             <RowDefinition Height="*"/>
             <!-- 2: таблица -->
             <RowDefinition Height="Auto"/>
-            <!-- 3: итоги -->
-            <RowDefinition Height="Auto"/>
-            <!-- 4: кнопки -->
+            <!-- 3: итоги внизу -->
         </Grid.RowDefinitions>
 
-        <!-- заголовок -->
-        <TextBlock Grid.Row="0"
-                   Text="Каталог ремней"
-                   Style="{StaticResource SectionTitle}"
-                   FontSize="18"
-                   Margin="0,0,0,12"/>
+        <!-- 0: Заголовок и сервисные кнопки справа -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-        <!-- поиск -->
+            <TextBlock Grid.Column="0"
+                       Text="Каталог ремней"
+                       Style="{StaticResource SectionTitle}"
+                       FontSize="18"
+                       VerticalAlignment="Center"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Критический остаток"
+                        Style="{StaticResource DangerButton}"
+                        Height="28" Padding="10,0" FontSize="12"
+                        Margin="0,0,8,0"
+                        Click="LowStockButton_Click"/>
+                <Button Content="Справочники"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="28" Padding="10,0" FontSize="12"
+                        Click="ReferencesButton_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 1: Поиск слева + кнопки операций и товаров справа -->
         <Grid Grid.Row="1" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*" MaxWidth="380"/>
+                <ColumnDefinition Width="*" MinWidth="180" MaxWidth="280"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <TextBlock Grid.Column="0"
                        Text="Поиск:"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0"/>
+
             <TextBox Grid.Column="1"
                      x:Name="SearchBox"
-                     Height="34"
+                     Height="30"
                      VerticalContentAlignment="Center"
                      Padding="8,0"
-                     HorizontalAlignment="Stretch"
                      TextChanged="SearchBox_TextChanged"/>
+
+            <!-- Панель основных кнопок -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Группа 1: Движение товара -->
+                <Button Content="+ Приход"
+                        Style="{StaticResource SuccessButton}"
+                        Height="30" Padding="10,0" FontSize="12"
+                        Margin="0,0,6,0"
+                        Click="IncomeButton_Click"/>
+                <Button Content="− Расход"
+                        Style="{StaticResource DangerButton}"
+                        Height="30" Padding="10,0" FontSize="12"
+                        Click="ExpenseButton_Click"/>
+
+                <!-- Визуальный разделитель групп -->
+                <Border Width="1" Background="#D0D0D0" Margin="10,4"/>
+
+                <!-- Группа 2: Управление карточками -->
+                <Button Content="Добавить"
+                        Style="{StaticResource SuccessButton}"
+                        Height="30" Padding="10,0" FontSize="12"
+                        Margin="0,0,6,0"
+                        Click="AddProductButton_Click"/>
+                <Button Content="Изменить"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="30" Padding="10,0" FontSize="12"
+                        Margin="0,0,6,0"
+                        Click="EditProductButton_Click"/>
+                <Button Content="Удалить"
+                        Style="{StaticResource DangerButton}"
+                        Height="30" Padding="10,0" FontSize="12"
+                        Click="DeleteProductButton_Click"/>
+            </StackPanel>
         </Grid>
 
-        <!-- таблица товаров -->
+        <!-- 2: Таблица товаров со встроенной прокруткой -->
         <DataGrid x:Name="ProductsGrid"
                   Grid.Row="2"
-                  Margin="0,0,0,12"
+                  Margin="0,0,0,10"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
                   IsReadOnly="True"
                   SelectionMode="Single"
                   GridLinesVisibility="Horizontal"
                   HeadersVisibility="Column"
-                  RowHeight="34">
+                  RowHeight="34"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  ScrollViewer.CanContentScroll="True">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Артикул"
                                     Binding="{Binding Article}"
@@ -85,7 +148,7 @@
                 <DataGridTextColumn Header="Название"
                                     Binding="{Binding Name}"
                                     Width="*"
-                                    MinWidth="220"
+                                    MinWidth="200"
                                     ElementStyle="{StaticResource WrappedTextCellStyle}"/>
 
                 <DataGridTextColumn Header="Категория"
@@ -117,11 +180,10 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!-- итоги -->
+        <!-- 3: Итоги (строка состояния снизу) -->
         <StackPanel Grid.Row="3"
                     Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="0,0,0,12">
+                    HorizontalAlignment="Right">
             <TextBlock Text="Всего товаров: "
                        FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
@@ -136,38 +198,5 @@
                        Text="0 руб."
                        VerticalAlignment="Center"/>
         </StackPanel>
-
-        <!-- кнопки -->
-        <WrapPanel Grid.Row="4"
-           Orientation="Horizontal"
-           HorizontalAlignment="Right">
-            <Button Content="Критический остаток"
-            Style="{StaticResource DangerButton}"
-            Margin="0,0,8,0"
-            Click="LowStockButton_Click"/>
-            <Button Content="Справочники"
-            Style="{StaticResource SecondaryButton}"
-            Margin="0,0,8,0"
-            Click="ReferencesButton_Click"/>
-            <Button Content="Приход"
-            Style="{StaticResource SuccessButton}"
-            Margin="0,0,8,0"
-            Click="IncomeButton_Click"/>
-            <Button Content="Расход"
-            Style="{StaticResource DangerButton}"
-            Margin="0,0,8,0"
-            Click="ExpenseButton_Click"/>
-            <Button Content="Редактировать"
-            Style="{StaticResource SecondaryButton}"
-            Margin="0,0,8,0"
-            Click="EditProductButton_Click"/>
-            <Button Content="Удалить"
-            Style="{StaticResource DangerButton}"
-            Margin="0,0,8,0"
-            Click="DeleteProductButton_Click"/>
-            <Button Content="Добавить товар"
-            Style="{StaticResource SuccessButton}"
-            Click="AddProductButton_Click"/>
-        </WrapPanel>
     </Grid>
 </Window>

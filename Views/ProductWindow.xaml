@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<Window x:Class="BeltWarehouse.Views.ProductWindow"
+п»ї<Window x:Class="BeltWarehouse.Views.ProductWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Ремень" 
-        Height="450" Width="500"
+        Title="Р РµРјРµРЅСЊ"
+        Height="480" Width="520"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource WindowBackground}"
         FontFamily="Segoe UI">
@@ -15,98 +14,68 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Заголовок -->
-        <TextBlock x:Name="TitleText"
-                   Grid.Row="0"
-                   Text="Добавить ремень"
-                   Style="{StaticResource SectionTitle}"
-                   FontSize="18"
-                   Margin="0,0,0,16"/>
+        <TextBlock x:Name="TitleText" Grid.Row="0" Text="Р”РѕР±Р°РІРёС‚СЊ СЂРµРјРµРЅСЊ"
+                   Style="{StaticResource SectionTitle}" FontSize="18" Margin="0,0,0,16"/>
 
-        <!-- Форма -->
-		<ScrollViewer Grid.Row="1"
-					  Margin="0,10,0,15"
-					  VerticalScrollBarVisibility="Auto"
-					  HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+            <StackPanel>
+                <TextBlock Text="РќР°Р·РІР°РЅРёРµ *" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="NameBox" Height="34"/>
 
+                <TextBlock Text="РљР°С‚РµРіРѕСЂРёСЏ *" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="CategoryCombo" Height="34"/>
 
-			<StackPanel Margin="0,0,12,0">
-				<!-- Артикул -->
-                
-             <TextBlock Text="Артикул (формируется автоматически)" Style="{StaticResource FieldLabel}"/>
-             <TextBox x:Name="ArticleBox" Height="34" IsReadOnly="True" Background="#F3F4F6"/>
-                
-                <TextBlock Text="Артикул (формируется автоматически)" 
-                           Style="{StaticResource FieldLabel}"/>
-
-                <!-- Название -->
-            <TextBlock Text="Название *" Style="{StaticResource FieldLabel}"/>
-            <TextBox x:Name="NameBox" Height="34"/>
-
-            <!-- Категория -->
-            <TextBlock Text="Категория *" Style="{StaticResource FieldLabel}"/>
-            <ComboBox x:Name="CategoryCombo" Height="34"/>
-
-            <!-- Материал и Цвет  -->
-            <Grid Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Материал *" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="MaterialCombo" Height="34"/>
-                </StackPanel>
-
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="Цвет *" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="ColorCombo" Height="34"/>
-                </StackPanel>
-                
-                </Grid>
-
-            <!-- Размер, Цена, Количество  -->
-            <Grid Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Размер (см) *" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="РњР°С‚РµСЂРёР°Р» *" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="MaterialCombo" Height="34"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Р¦РІРµС‚ *" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="ColorCombo" Height="34"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Р Р°Р·РјРµСЂ (СЃРј) *" Style="{StaticResource FieldLabel}"/>
                         <ComboBox x:Name="SizeCombo" Height="34"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
-                    <TextBlock Text="Цена (руб.) *" Style="{StaticResource FieldLabel}"/>
-                    <TextBox x:Name="PriceBox" Height="34"/>
-                </StackPanel>
+                        <TextBlock Text="Р¦РµРЅР° (СЂСѓР±.) *" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="PriceBox" Height="34"/>
+                    </StackPanel>
 
-                <StackPanel Grid.Column="4">
-                    <TextBlock Text="Остаток (шт.)" Style="{StaticResource FieldLabel}"/>
-                    <TextBox x:Name="QuantityBox" Height="34"/>
-                </StackPanel>
-            </Grid>
-        </StackPanel>
-	</ScrollViewer>
-		
-        <!-- Кнопки -->
-        <StackPanel Grid.Row="2" 
-                    Orientation="Horizontal" 
-                    HorizontalAlignment="Right"
-                    Margin="0,16,0,0">
-            <Button Content="Отмена"
-                    Style="{StaticResource SecondaryButton}"
-                    Margin="0,0,8,0"
-                    Click="CancelButton_Click"/>
-            <Button Content="Сохранить"
-                    Style="{StaticResource PrimaryButton}"
-                    Click="SaveButton_Click"/>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="РћСЃС‚Р°С‚РѕРє (С€С‚.)" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="QuantityBox" Height="34"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="РђСЂС‚РёРєСѓР» (С„РѕСЂРјРёСЂСѓРµС‚СЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё)" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="ArticleBox" Height="34" IsReadOnly="True" Background="#F3F4F6"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="РћС‚РјРµРЅР°" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="CancelButton_Click"/>
+            <Button Content="РЎРѕС…СЂР°РЅРёС‚СЊ" Style="{StaticResource PrimaryButton}" Click="SaveButton_Click"/>
         </StackPanel>
     </Grid>
 </Window>

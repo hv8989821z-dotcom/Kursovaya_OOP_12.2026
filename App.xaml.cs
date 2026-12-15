@@ -47,14 +47,28 @@ namespace BeltWarehouse
 
             context.SaveChanges();
 
-            // товары с осмысленными артикулами
+            // товары 
             var products = new[]
             {
         new Product { Name = "Классический кожаный ремень", 
             Material = "Натуральная кожа", Color = "Чёрный", 
-            Size = 95, 
+            Size = 105, 
             Price = 2500m, 
             Quantity = 15, 
+            CategoryId = cat1.Id },
+
+        new Product { Name = "Укороченный классический кожаный ремень",
+            Material = "Натуральная кожа", Color = "Чёрный",
+            Size = 95,
+            Price = 2500m,
+            Quantity = 15,
+            CategoryId = cat1.Id },
+
+        new Product { Name = "Классический кожаный ремень",
+            Material = "Натуральная кожа", Color = "Чёрный",
+            Size = 95,
+            Price = 2500m,
+            Quantity = 15,
             CategoryId = cat1.Id },
 
         new Product { Name = "Классический кожаный ремень", 

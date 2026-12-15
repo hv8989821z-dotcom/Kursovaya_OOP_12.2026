@@ -14,18 +14,10 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- заголовок -->
-        <TextBlock Grid.Row="0"
-                   Text="Оформить операцию"
-                   Style="{StaticResource SectionTitle}"
-                   FontSize="18"
-                   Margin="0,0,0,16"/>
+        <TextBlock Grid.Row="0" Text="Оформить операцию"
+                   Style="{StaticResource SectionTitle}" FontSize="18" Margin="0,0,0,16"/>
 
-        <!-- форма со скроллом -->
-        <ScrollViewer Grid.Row="1"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled"
-                      Padding="0,0,8,0">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
             <StackPanel>
                 <TextBlock Text="Тип операции *" Style="{StaticResource FieldLabel}"/>
                 <ComboBox x:Name="TypeCombo" Height="34" SelectionChanged="TypeCombo_SelectionChanged">
@@ -65,23 +57,10 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- кнопки -->
-        <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="0,16,0,0">
-            <Button Content="Закрыть"
-                    Style="{StaticResource SecondaryButton}"
-                    Margin="0,0,8,0"
-                    Click="CancelButton_Click"/>
-            <Button Content="Квитанция"
-                    Style="{StaticResource SecondaryButton}"
-                    Margin="0,0,8,0"
-                    Click="ReceiptButton_Click"/>
-            <Button x:Name="ProcessButton"
-                    Content="Провести"
-                    Style="{StaticResource PrimaryButton}"
-                    Click="ProcessButton_Click"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Отмена" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="CancelButton_Click"/>
+            <Button Content="Квитанция" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="ReceiptButton_Click"/>
+            <Button x:Name="ProcessButton" Content="Провести" Style="{StaticResource PrimaryButton}" Click="ProcessButton_Click"/>
         </StackPanel>
     </Grid>
 </Window>
