@@ -20,7 +20,8 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
             <StackPanel>
                 <TextBlock Text="Название *" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="NameBox" Height="34"/>
+                <TextBox x:Name="NameBox" Height="34" 
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Left"/>
 
                 <TextBlock Text="Категория *" Style="{StaticResource FieldLabel}"/>
                 <ComboBox x:Name="CategoryCombo" Height="34"/>
@@ -59,17 +60,28 @@
 
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Цена (руб.) *" Style="{StaticResource FieldLabel}"/>
-                        <TextBox x:Name="PriceBox" Height="34"/>
+                        <TextBox x:Name="PriceBox"
+                                 Height="34"
+                                 VerticalContentAlignment="Center"
+                                 HorizontalContentAlignment="Left"
+                                 PreviewTextInput="NumberBox_PreviewTextInput"
+                                 GotFocus="NumberBox_GotFocus" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="4">
                         <TextBlock Text="Остаток (шт.)" Style="{StaticResource FieldLabel}"/>
-                        <TextBox x:Name="QuantityBox" Height="34"/>
+                        <TextBox x:Name="QuantityBox"
+                                 Height="34"
+                                 VerticalContentAlignment="Center"
+                                 HorizontalContentAlignment="Left"
+                                 PreviewTextInput="NumberBox_PreviewTextInput"
+                                 GotFocus="NumberBox_GotFocus" />
                     </StackPanel>
                 </Grid>
 
                 <TextBlock Text="Артикул (формируется автоматически)" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="ArticleBox" Height="34" IsReadOnly="True" Background="#F3F4F6"/>
+                <TextBox x:Name="ArticleBox" Height="34" IsReadOnly="True" Background="#F3F4F6"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Left"/>
             </StackPanel>
         </ScrollViewer>
 

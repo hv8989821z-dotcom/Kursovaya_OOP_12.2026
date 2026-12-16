@@ -23,13 +23,17 @@ namespace BeltWarehouse
             mainWindow.Show();
         }
 
+
         // начальное заполнение базы тестовыми данными
         private void SeedData(AppDbContext context)
         {
             if (context.Categories.Any())
             {
+                System.Diagnostics.Debug.WriteLine("SeedData пропущен: категории уже есть");
                 return;
             }
+
+            System.Diagnostics.Debug.WriteLine("SeedData: начинаю наполнение...");
 
             // категории брючных ремней
             var cat1 = new Category { Name = "Классические" };
@@ -46,6 +50,7 @@ namespace BeltWarehouse
             context.Suppliers.AddRange(supplier1, supplier2, buyer1, buyer2);
 
             context.SaveChanges();
+            System.Diagnostics.Debug.WriteLine($"SeedData: добавлено товаров {context.Products.Count()}");
 
             // товары 
             var products = new[]
@@ -144,10 +149,8 @@ namespace BeltWarehouse
     };
 
             // маппинг категории по id для корректного артикула
-            var categoryById = new System.Collections.Generic.Dictionary<int, Category>
-{
-    { cat1.Id, cat1 }, { cat2.Id, cat2 }, { cat3.Id, cat3 }, { cat4.Id, cat4 }
-};
+            var categoryById = new System.Collections.Generic.Dictionary<int, Category> {
+            { cat1.Id, cat1 }, { cat2.Id, cat2 }, { cat3.Id, cat3 }, { cat4.Id, cat4 } };
 
             foreach (var p in products)
             {
@@ -159,5 +162,7 @@ namespace BeltWarehouse
             context.Products.AddRange(products);
             context.SaveChanges();
         }
+
+
     }
 }

@@ -37,12 +37,16 @@
 
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Текущий остаток" Style="{StaticResource FieldLabel}"/>
-                        <TextBox x:Name="CurrentQuantityBox" Height="34" IsReadOnly="True" Background="#F3F4F6"/>
+                        <TextBox x:Name="CurrentQuantityBox" GotFocus="NumberBox_GotFocus" 
+                                 Height="34" IsReadOnly="True" Background="#F3F4F6"
+                                 VerticalContentAlignment="Center" HorizontalContentAlignment="Left"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Цена за единицу" Style="{StaticResource FieldLabel}"/>
-                        <TextBox x:Name="PriceBox" Height="34" IsReadOnly="True" Background="#F3F4F6"/>
+                        <TextBox x:Name="PriceBox" PreviewTextInput="NumberBox_PreviewTextInput"
+                                 GotFocus="NumberBox_GotFocus" Height="34" Background="#F3F4F6"
+                                 VerticalContentAlignment="Center" HorizontalContentAlignment="Left"/>
                     </StackPanel>
                 </Grid>
 
@@ -50,14 +54,18 @@
                 <ComboBox x:Name="SupplierCombo" Height="34"/>
 
                 <TextBlock Text="Количество *" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="QuantityBox" Height="34" TextChanged="QuantityBox_TextChanged"/>
+                <TextBox x:Name="QuantityBox" PreviewTextInput="NumberBox_PreviewTextInput" GotFocus="NumberBox_GotFocus"
+                         Height="34" TextChanged="QuantityBox_TextChanged"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Left"/>
 
                 <TextBlock Text="Сумма операции" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="TotalPriceBox" Height="34" IsReadOnly="True" Background="#F3F4F6" FontWeight="SemiBold"/>
+                <TextBox x:Name="TotalPriceBox" PreviewTextInput="NumberBox_PreviewTextInput" GotFocus="NumberBox_GotFocus"
+                         Height="34" IsReadOnly="True" Background="#F3F4F6" FontWeight="SemiBold"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Left"/>
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
             <Button Content="Отмена" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="CancelButton_Click"/>
             <Button Content="Квитанция" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="ReceiptButton_Click"/>
             <Button x:Name="ProcessButton" Content="Провести" Style="{StaticResource PrimaryButton}" Click="ProcessButton_Click"/>

@@ -1,9 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using BeltWarehouse.Data;
+using BeltWarehouse.Models;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using BeltWarehouse.Data;
-using BeltWarehouse.Models;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace BeltWarehouse.Views
 {
@@ -15,9 +17,16 @@ namespace BeltWarehouse.Views
         public MainWindow()
         {
             InitializeComponent();
+            Loaded += MainWindow_Loaded;
+
             var context = new AppDbContext();
             _productRepo = new Repository<Product>(context);
             _operationRepo = new Repository<Operation>(context);
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadProducts();
         }
 
         private void LoadProducts()
@@ -34,6 +43,25 @@ namespace BeltWarehouse.Views
             decimal totalValue = products.Sum(p => p.Price * p.Quantity);
             TotalCountText.Text = $"{positions} поз., {totalPieces} шт.";
             TotalValueText.Text = $"{totalValue:N0} руб.";
+        }
+
+        //Для принудительного обновления гл экрана
+        private void RefreshButton_Click(object sender, RoutedEventArgs e)
+        {
+            //  анимацию мигания
+            var animation = new ColorAnimation
+            {
+                From = Colors.LightYellow,
+                To = Colors.White,
+                Duration = TimeSpan.FromMilliseconds(600)
+            };
+
+            var brush = new SolidColorBrush(Colors.LightYellow);
+            ProductsGrid.Background = brush;
+
+            brush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
+
+            LoadProducts();
         }
 
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -83,7 +111,7 @@ namespace BeltWarehouse.Views
             }
         }
 
-        // ИСПРАВЛЕНО: убран несуществующий _context, используется _productRepo.Delete
+        // 
         private void DeleteProductButton_Click(object sender, RoutedEventArgs e)
         {
             if (ProductsGrid.SelectedItem is Product product)
@@ -102,7 +130,7 @@ namespace BeltWarehouse.Views
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    _productRepo.Delete(product.Id); // Правильный вызов через репозиторий
+                    _productRepo.Delete(product.Id); // 
                     LoadProducts();
                 }
             }
@@ -112,7 +140,7 @@ namespace BeltWarehouse.Views
             }
         }
 
-        // ИСПРАВЛЕНО: добавлена проверка == true, чтобы не обновлять таблицу при отмене
+        //  добавлена проверка == true, чтобы не обновлять таблицу при отмене
         private void IncomeButton_Click(object sender, RoutedEventArgs e)
         {
             var window = new OperationWindow("Приход");
@@ -123,7 +151,7 @@ namespace BeltWarehouse.Views
             }
         }
 
-        // ИСПРАВЛЕНО: добавлена проверка == true
+        //добавлена проверка == true
         private void ExpenseButton_Click(object sender, RoutedEventArgs e)
         {
             var window = new OperationWindow("Расход");

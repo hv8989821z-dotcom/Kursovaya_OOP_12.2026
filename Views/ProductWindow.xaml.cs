@@ -1,8 +1,9 @@
 ﻿using BeltWarehouse.Data;
 using BeltWarehouse.Models;
 using BeltWarehouse.Services;
-using System.Windows;
 using System.Linq;
+using System.Windows;
+using System.Windows.Input;
 
 namespace BeltWarehouse.Views
 {
@@ -37,6 +38,32 @@ namespace BeltWarehouse.Views
 
             LoadCategories();
             FillFields();
+        }
+
+        // разрешает только цифры и разделитель
+        private void NumberBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            foreach (char c in e.Text)
+            {
+                if (!char.IsDigit(c) && c != ',' && c != '.')
+                {
+                    e.Handled = true;
+                    return;
+                }
+            }
+        }
+
+        // выделяет ноль при клике
+        private void NumberBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.TextBox tb)
+            {
+                string t = tb.Text.Trim();
+                if (t == "0" || t == "0,00" || t == "0.00")
+                {
+                    tb.SelectAll();
+                }
+            }
         }
 
         private void LoadCategories()
@@ -88,7 +115,6 @@ namespace BeltWarehouse.Views
 
             _product.Name = NameBox.Text.Trim();
             _product.CategoryId = category.Id;
-            _product.Category = category;
             _product.Material = MaterialCombo.SelectedItem.ToString();
             _product.Color = ColorCombo.SelectedItem.ToString();
             _product.Size = (int)SizeCombo.SelectedItem;
@@ -128,5 +154,6 @@ namespace BeltWarehouse.Views
             DialogResult = false;
             Close();
         }
+
     }
 }

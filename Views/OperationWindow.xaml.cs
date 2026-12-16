@@ -1,13 +1,14 @@
-﻿using System;
+﻿using BeltWarehouse.Data;
+using BeltWarehouse.Models;
+using BeltWarehouse.Services;
+using Microsoft.Win32;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Win32;
-using BeltWarehouse.Data;
-using BeltWarehouse.Models;
-using BeltWarehouse.Services;
+using System.Windows.Input;
 
 namespace BeltWarehouse.Views
 {
@@ -18,6 +19,9 @@ namespace BeltWarehouse.Views
         private WarehouseService _warehouseService;
         private Operation _lastOperation;
         private bool _operationCompleted;
+
+        private Repository<Product> _productRepo;
+        private Repository<Supplier> _supplierRepo;
 
         // единый конструктор с опциональным типом операции
         public OperationWindow(string operationType = null)
@@ -31,12 +35,12 @@ namespace BeltWarehouse.Views
             var operationRepo = new Repository<Operation>(_context);
 
             _referenceService = new ReferenceService(categoryRepo, supplierRepo);
-            _warehouseService = new WarehouseService(productRepo, operationRepo);
+            _warehouseService = new WarehouseService(productRepo, operationRepo, _context); // передаём контекст
+            _supplierRepo = supplierRepo;
 
             LoadProducts();
             LoadSuppliers();
 
-            // если передан тип операции, выбираем его сразу
             if (operationType != null)
             {
                 TypeCombo.SelectedItem = TypeCombo.Items.Cast<ComboBoxItem>()
@@ -44,6 +48,33 @@ namespace BeltWarehouse.Views
             }
 
             UpdateSupplierFilter();
+        }
+
+
+        // разрешает только цифры и разделитель
+        private void NumberBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            foreach (char c in e.Text)
+            {
+                if (!char.IsDigit(c) && c != ',' && c != '.')
+                {
+                    e.Handled = true;
+                    return;
+                }
+            }
+        }
+
+        // выделяет ноль при клике
+        private void NumberBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.TextBox tb)
+            {
+                string t = tb.Text.Trim();
+                if (t == "0" || t == "0,00" || t == "0.00")
+                {
+                    tb.SelectAll();
+                }
+            }
         }
 
         // загрузка товаров в ComboBox
@@ -95,6 +126,7 @@ namespace BeltWarehouse.Views
             UpdateSupplierFilter();
         }
 
+
         // при выборе товара подтягиваем цену и остаток
         private void ProductCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -118,14 +150,14 @@ namespace BeltWarehouse.Views
             RecalculateTotal();
         }
 
-        // подсчёт суммы
+        // пересчёт суммы с учётом введённой цены
         private void RecalculateTotal()
         {
-            if (ProductCombo.SelectedItem is Product product &&
-                int.TryParse(QuantityBox.Text, out int quantity))
+            if (ProductCombo.SelectedItem is Product &&
+                int.TryParse(QuantityBox.Text, out int quantity) &&
+                decimal.TryParse(PriceBox.Text, out decimal price))
             {
-                decimal total = product.Price * quantity;
-                TotalPriceBox.Text = total.ToString();
+                TotalPriceBox.Text = (price * quantity).ToString();
             }
             else
             {
@@ -151,6 +183,13 @@ namespace BeltWarehouse.Views
                 return;
             }
 
+            if (!decimal.TryParse(PriceBox.Text, out decimal unitPrice) || unitPrice < 0)
+            {
+                MessageBox.Show("Введите корректную цену.", "Ошибка",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             var product = ProductCombo.SelectedItem as Product;
             var supplier = SupplierCombo.SelectedItem as Supplier;
             var type = (TypeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString();
@@ -172,12 +211,10 @@ namespace BeltWarehouse.Views
             var operation = new Operation
             {
                 ProductId = product.Id,
-                Product = product,
                 SupplierId = supplier.Id,
-                Supplier = supplier,
                 Type = type,
                 Quantity = quantity,
-                TotalPrice = product.Price * quantity,
+                TotalPrice = unitPrice * quantity,
                 OperationDate = DateTime.Now
             };
 
@@ -192,7 +229,6 @@ namespace BeltWarehouse.Views
 
                 MessageBox.Show($"Операция '{type}' проведена успешно.\nСумма: {operation.TotalPrice} руб.\n\nТеперь можно сохранить квитанцию или закрыть окно.",
                                 "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-                // окно НЕ закрываем, чтобы была доступна кнопка Квитанция
             }
             catch (Exception ex)
             {
@@ -209,16 +245,25 @@ namespace BeltWarehouse.Views
                 return "";
             }
 
+            // получаем товар и контрагента напрямую из контекста
+            var product = _context.Products.Find(_lastOperation.ProductId);
+            var supplier = _context.Suppliers.Find(_lastOperation.SupplierId);
+
+            if (product == null || supplier == null)
+            {
+                return "Ошибка: данные операции не найдены в базе.";
+            }
+
             var sb = new StringBuilder();
             sb.AppendLine("         КВИТАНЦИЯ         ");
             sb.AppendLine($"Дата: {_lastOperation.OperationDate:dd.MM.yyyy HH:mm}");
             sb.AppendLine($"Тип: {_lastOperation.Type}");
             sb.AppendLine();
-            sb.AppendLine("Товар: " + _lastOperation.Product.GetDescription());
-            sb.AppendLine("Контрагент: " + _lastOperation.Supplier.GetDescription());
+            sb.AppendLine("Товар: " + product.GetDescription());
+            sb.AppendLine("Контрагент: " + supplier.GetDescription());
             sb.AppendLine();
             sb.AppendLine("Количество: " + _lastOperation.Quantity + " шт.");
-            sb.AppendLine("Цена за шт.: " + _lastOperation.Product.Price + " руб.");
+            sb.AppendLine("Цена за шт.: " + product.Price + " руб.");
             sb.AppendLine("ИТОГО: " + _lastOperation.TotalPrice + " руб.");
             return sb.ToString();
         }
@@ -250,5 +295,7 @@ namespace BeltWarehouse.Views
             DialogResult = _operationCompleted;
             Close();
         }
+
+
     }
 }

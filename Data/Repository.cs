@@ -17,15 +17,15 @@ namespace BeltWarehouse.Data
             _context = context;
         }
 
+        // чтение без кэша — всегда свежие данные из БД
         public List<T> GetAll()
         {
-            return _context.Set<T>().ToList();
+            return _context.Set<T>().AsNoTracking().ToList();
         }
 
-        // Новый метод для загрузки связанных сущностей (требование Include)
         public List<T> GetAllIncluding(params Expression<Func<T, object>>[] includes)
         {
-            IQueryable<T> query = _context.Set<T>();
+            IQueryable<T> query = _context.Set<T>().AsNoTracking();
             foreach (var include in includes)
             {
                 query = query.Include(include);
@@ -33,6 +33,7 @@ namespace BeltWarehouse.Data
             return query.ToList();
         }
 
+        // GetById остаётся отслеживаемым — нужен для Update
         public T? GetById(int id)
         {
             return _context.Set<T>().Find(id);
@@ -46,7 +47,7 @@ namespace BeltWarehouse.Data
 
         public void Update(T entity)
         {
-            _context.Set<T>().Update(entity);
+            _context.Entry(entity).State = EntityState.Modified;
             _context.SaveChanges();
         }
 
