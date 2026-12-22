@@ -133,6 +133,7 @@
 
         <!-- 2: DataGrid Таблица товаров со встроенной прокруткой -->
         <DataGrid x:Name="ProductsGrid"
+                  MouseDoubleClick="ProductsGrid_MouseDoubleClick"
                   Grid.Row="2"
                   Margin="0,0,0,10"
                   AutoGenerateColumns="False"

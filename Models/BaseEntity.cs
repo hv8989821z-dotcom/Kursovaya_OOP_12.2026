@@ -1,3 +1,9 @@
+using BeltWarehouse.Data;
+using BeltWarehouse.Models;
+using BeltWarehouse.Views;
+using Microsoft.EntityFrameworkCore;
+using System.Windows;
+
 namespace BeltWarehouse.Models
 {
     // абстрактный базовый класс дл€ всех сущностей
@@ -12,3 +18,5 @@ namespace BeltWarehouse.Models
         }
     }
 }
+
+

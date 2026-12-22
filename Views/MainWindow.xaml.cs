@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -48,20 +49,44 @@ namespace BeltWarehouse.Views
         //Для принудительного обновления гл экрана
         private void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
-            //  анимацию мигания
-            var animation = new ColorAnimation
+            // Сначала обновляем данные
+            LoadProducts();
+
+            // Анимация легкого мигания самой таблицы (прозрачность от 0.3 до 1.0)
+            var blinkAnimation = new DoubleAnimation
             {
-                From = Colors.LightYellow,
-                To = Colors.White,
-                Duration = TimeSpan.FromMilliseconds(600)
+                From = 0.3,
+                To = 1.0,
+                Duration = TimeSpan.FromMilliseconds(450),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
 
-            var brush = new SolidColorBrush(Colors.LightYellow);
-            ProductsGrid.Background = brush;
+            ProductsGrid.BeginAnimation(UIElement.OpacityProperty, blinkAnimation);
+        }
 
-            brush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
-
-            LoadProducts();
+        // двойной клик по строке открывает историю товара
+        private void ProductsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (ProductsGrid.SelectedItem is Product product)
+            {
+                var window = new HistoryWindow(product);
+                window.Owner = this;
+                window.ShowDialog();
+            }
+        }
+        //для просмотра истории движения товара
+        private void HistoryButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (ProductsGrid.SelectedItem is Product product)
+            {
+                var window = new HistoryWindow(product);
+                window.Owner = this;
+                window.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("Выберите товар.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -140,7 +165,7 @@ namespace BeltWarehouse.Views
             }
         }
 
-        //  добавлена проверка == true, чтобы не обновлять таблицу при отмене
+        //  добавлена проверка == true чтобы не обновлять таблицу при отмене
         private void IncomeButton_Click(object sender, RoutedEventArgs e)
         {
             var window = new OperationWindow("Приход");
