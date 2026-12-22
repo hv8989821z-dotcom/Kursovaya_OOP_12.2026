@@ -30,7 +30,7 @@
 
 1. Склонировать репозиторий:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/hv8989821z-dotcom/Kursovaya_OOP_12.2026.git
    ```
 2. Открыть `BeltWarehouse.sln` в Visual Studio.
 3. Дождаться восстановления NuGet-пакетов (Entity Framework Core, SQLite).
